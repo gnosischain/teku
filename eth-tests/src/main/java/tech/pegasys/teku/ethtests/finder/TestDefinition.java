@@ -71,6 +71,7 @@ public class TestDefinition {
         switch (configName) {
           case TestSpecConfig.MAINNET -> Eth2Network.MAINNET;
           case TestSpecConfig.MINIMAL -> Eth2Network.MINIMAL;
+          case TestSpecConfig.GNOSIS -> Eth2Network.GNOSIS;
           default -> throw new IllegalArgumentException("Unknown configName: " + configName);
         };
     final SpecMilestone milestone =
