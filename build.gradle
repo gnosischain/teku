@@ -418,7 +418,7 @@ def blsRefTestDownloadDir = "${buildDir}/blsRefTests/${blsRefTestVersion}"
 def slashingProtectionInterchangeRefTestDownloadDir = "${buildDir}/slashingProtectionInterchangeRefTests/${slashingProtectionInterchangeRefTestVersion}"
 // Gnosis-preset reference tests are published by gnosischain/consensus-specs on its own
 // release cadence (tag derived from that repo's VERSION.txt).
-def gnosisRefTestVersion = "v1.7.0-alpha.4"
+def gnosisRefTestVersion = "v1.7.0-alpha.8"
 def gnosisRefTestBaseUrl = 'https://github.com/gnosischain/consensus-specs/releases/download'
 def gnosisRefTestDownloadDir = "${buildDir}/refTests/gnosis/${gnosisRefTestVersion}"
 def refTestExpandDir = "${project.rootDir}/eth-reference-tests/src/referenceTest/resources/consensus-spec-tests/"
