@@ -416,6 +416,11 @@ def slashingProtectionInterchangeRefTestBaseUrl = 'https://github.com/eth-client
 def refTestDownloadDir = "${buildDir}/refTests/${refTestVersion}"
 def blsRefTestDownloadDir = "${buildDir}/blsRefTests/${blsRefTestVersion}"
 def slashingProtectionInterchangeRefTestDownloadDir = "${buildDir}/slashingProtectionInterchangeRefTests/${slashingProtectionInterchangeRefTestVersion}"
+// Gnosis-preset reference tests are published by gnosischain/consensus-specs on its own
+// release cadence (tag derived from that repo's VERSION.txt).
+def gnosisRefTestVersion = "v1.7.0-alpha.10"
+def gnosisRefTestBaseUrl = 'https://github.com/gnosischain/consensus-specs/releases/download'
+def gnosisRefTestDownloadDir = "${buildDir}/refTests/gnosis/${gnosisRefTestVersion}"
 def refTestExpandDir = "${project.rootDir}/eth-reference-tests/src/referenceTest/resources/consensus-spec-tests/"
 
 def downloadFile(String url, String token, File outputFile) {
@@ -532,8 +537,28 @@ tasks.register('downloadSlashingProtectionInterchangeRefTests', Download) {
 	overwrite false
 }
 
+// Tolerant download: the Gnosis suite "turns on" once gnosischain/consensus-specs publishes a
+// gnosis.tar.gz release. Until then this warns and skips, so the core reference tests are
+// unaffected (no tests/gnosis dir -> the finder simply discovers no Gnosis tests).
+tasks.register('downloadEthRefTestsGnosis') {
+	doLast {
+		file(gnosisRefTestDownloadDir).mkdirs()
+		def out = new File(gnosisRefTestDownloadDir, 'gnosis.tar.gz')
+		if (!out.exists()) {
+			def url = "${gnosisRefTestBaseUrl}/${gnosisRefTestVersion}/gnosis.tar.gz"
+			try {
+				println "Download gnosis.tar.gz (${url})"
+				new URL(url).withInputStream { input -> out.withOutputStream { it << input } }
+			} catch (Exception e) {
+				out.delete()
+				println "WARN: Gnosis reference tests not available yet (${e.message}); skipping."
+			}
+		}
+	}
+}
+
 tasks.register('downloadRefTests') {
-	dependsOn downloadEthRefTests, downloadBlsRefTests, downloadSlashingProtectionInterchangeRefTests
+	dependsOn downloadEthRefTests, downloadEthRefTestsGnosis, downloadBlsRefTests, downloadSlashingProtectionInterchangeRefTests
 }
 
 tasks.register('cleanRefTestsGeneral', Delete) {
@@ -566,6 +591,17 @@ tasks.register('expandRefTestsMinimal', Copy) {
 	into refTestExpandDir
 }
 
+tasks.register('cleanRefTestsGnosis', Delete) {
+	delete "${refTestExpandDir}/tests/gnosis"
+}
+
+tasks.register('expandRefTestsGnosis', Copy) {
+	dependsOn cleanRefTestsGnosis, downloadEthRefTestsGnosis
+	onlyIf { file("${gnosisRefTestDownloadDir}/gnosis.tar.gz").exists() }
+	from tarTree("${gnosisRefTestDownloadDir}/gnosis.tar.gz")
+	into refTestExpandDir
+}
+
 tasks.register('cleanRefTestsBls', Delete) {
 	delete "${refTestExpandDir}/tests/bls"
 }
@@ -595,10 +631,10 @@ tasks.register('expandRefTestsSlashingProtectionInterchange', Copy) {
 }
 
 tasks.register('expandRefTests') {
-	dependsOn expandRefTestsGeneral, expandRefTestsMainnet, expandRefTestsMinimal, expandRefTestsBls, expandRefTestsSlashingProtectionInterchange
+	dependsOn expandRefTestsGeneral, expandRefTestsMainnet, expandRefTestsMinimal, expandRefTestsGnosis, expandRefTestsBls, expandRefTestsSlashingProtectionInterchange
 }
 tasks.register('cleanRefTests') {
-	dependsOn cleanRefTestsGeneral, cleanRefTestsMainnet, cleanRefTestsMinimal, cleanRefTestsBls, cleanRefTestsSlashingProtectionInterchange
+	dependsOn cleanRefTestsGeneral, cleanRefTestsMainnet, cleanRefTestsMinimal, cleanRefTestsGnosis, cleanRefTestsBls, cleanRefTestsSlashingProtectionInterchange
 }
 
 tasks.register('deploy') {}

@@ -16,4 +16,5 @@ package tech.pegasys.teku.ethtests;
 public class TestSpecConfig {
   public static final String MINIMAL = "minimal";
   public static final String MAINNET = "mainnet";
+  public static final String GNOSIS = "gnosis";
 }
