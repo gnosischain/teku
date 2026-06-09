@@ -407,7 +407,7 @@ allprojects {
 }
 
 def nightly = System.getenv("NIGHTLY") != null
-def refTestVersion = nightly ? "nightly" : "v1.7.0-alpha.7"
+def refTestVersion = nightly ? "nightly" : "v1.7.0-alpha.10"
 def blsRefTestVersion = 'v0.1.2'
 def slashingProtectionInterchangeRefTestVersion = 'v5.3.0'
 def refTestBaseUrl = 'https://github.com/ethereum/consensus-specs/releases/download'
@@ -418,7 +418,7 @@ def blsRefTestDownloadDir = "${buildDir}/blsRefTests/${blsRefTestVersion}"
 def slashingProtectionInterchangeRefTestDownloadDir = "${buildDir}/slashingProtectionInterchangeRefTests/${slashingProtectionInterchangeRefTestVersion}"
 // Gnosis-preset reference tests are published by gnosischain/consensus-specs on its own
 // release cadence (tag derived from that repo's VERSION.txt).
-def gnosisRefTestVersion = "v1.7.0-alpha.8"
+def gnosisRefTestVersion = "v1.7.0-alpha.10"
 def gnosisRefTestBaseUrl = 'https://github.com/gnosischain/consensus-specs/releases/download'
 def gnosisRefTestDownloadDir = "${buildDir}/refTests/gnosis/${gnosisRefTestVersion}"
 def refTestExpandDir = "${project.rootDir}/eth-reference-tests/src/referenceTest/resources/consensus-spec-tests/"

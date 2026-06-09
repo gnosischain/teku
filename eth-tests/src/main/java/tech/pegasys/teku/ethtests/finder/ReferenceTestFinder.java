@@ -61,10 +61,6 @@ public class ReferenceTestFinder {
               if (!testsPath.toFile().exists()) {
                 return Stream.empty();
               }
-              // FIXME: remove with alpha.8 reference tests
-              if (fork.equals(TestFork.GLOAS)) {
-                return Stream.empty();
-              }
               return Stream.of(
                       new BlsTestFinder(),
                       new KzgTestFinder(),
@@ -75,9 +71,11 @@ public class ReferenceTestFinder {
                           List.of(),
                           List.of(
                               // TODO-GLOAS: the following tests require equivocation
-                              // see https://github.com/Consensys/teku/issues/10608)
+                              // see https://github.com/Consensys/teku/issues/10608
                               "gloas - minimal - fork_choice/reorg - include_votes_another_empty_chain_with_enough_ffg_votes_previous_epoch",
-                              "gloas - minimal - fork_choice/reorg - simple_attempted_reorg_without_enough_ffg_votes")),
+                              "gloas - minimal - fork_choice/reorg - simple_attempted_reorg_without_enough_ffg_votes",
+                              "gloas - minimal - fork_choice/reorg - include_votes_another_empty_chain_with_enough_ffg_votes_current_epoch",
+                              "gloas - minimal - fork_choice/reorg - include_votes_another_empty_chain_without_enough_ffg_votes_current_epoch")),
                       new MerkleProofTestFinder())
                   .flatMap(unchecked(finder -> finder.findTests(fork, spec, testsPath)));
             });
